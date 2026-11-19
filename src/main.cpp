@@ -30,12 +30,15 @@
 #include <sdbusplus/asio/connection.hpp>
 #include <sdbusplus/asio/object_server.hpp>
 
+#include <cstdlib>
+#include <exception>
 #include <filesystem>
 #include <functional>
 
 PHOSPHOR_LOG2_USING;
 
 int main(int argc, char** argv)
+try
 {
     std::string persistPath = BIOS_PERSIST_PATH;
     if (argc >= 2)
@@ -94,4 +97,9 @@ int main(int argc, char** argv)
 
     io.run();
     return 0;
+}
+catch (const std::exception& e)
+{
+    error("Unhandled exception: {ERROR}", "ERROR", e.what());
+    return EXIT_FAILURE;
 }

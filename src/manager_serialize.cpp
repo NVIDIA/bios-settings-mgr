@@ -236,8 +236,8 @@ void load(Archive& archive, Manager& entry, const std::uint32_t /*version*/)
     Manager::oldBaseTable baseTableV1;
 
     Manager::PendingAttributes pendingAttrs;
-    bool enableAfterResetFlag;
-    bool credentialBootstrapFlag;
+    bool enableAfterResetFlag = false;
+    bool credentialBootstrapFlag = true;
 
     lg2::info("Load Bios Config Version: {VERSION}", "VERSION", currentVersion);
     if (currentVersion == BIOS_CONFIG_VERSION)

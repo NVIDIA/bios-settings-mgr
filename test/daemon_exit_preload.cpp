@@ -55,9 +55,13 @@ const char* translatePath(const char* path)
 void* exitDaemon(void*)
 {
     const char* delayValue = std::getenv("BIOSCONFIG_MANAGER_EXIT_US");
-    const useconds_t delay =
-        delayValue == nullptr ? 500000U
-                              : static_cast<useconds_t>(std::atoi(delayValue));
+    useconds_t delay = delayValue == nullptr
+                           ? 500000U
+                           : static_cast<useconds_t>(std::atoi(delayValue));
+    if (delay > 999999U)
+    {
+        delay = 999999U;
+    }
     usleep(delay);
     std::exit(0);
 }

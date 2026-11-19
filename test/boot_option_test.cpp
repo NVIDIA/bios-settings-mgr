@@ -269,7 +269,7 @@ TEST_F(BootOptionTest, BootOptionEnabledCanBeSetToFalse)
     auto it = retrieved.find(bootOptionId);
     ASSERT_NE(it, retrieved.end());
     auto enabledIt = it->second.find("Enabled");
-    ASSERT_NE(it, retrieved.end());
+    ASSERT_NE(enabledIt, it->second.end());
     EXPECT_EQ(std::get<bool>(enabledIt->second), false);
 }
 
@@ -416,8 +416,9 @@ TEST_F(BootOptionTest, BootOptionSetBootOptionValuesWithOnlyDescription)
     auto retrieved = manager->getBootOptionValues();
     auto it = retrieved.find(bootOptionId);
     ASSERT_NE(it, retrieved.end());
-    EXPECT_EQ(std::get<std::string>(it->second.find("Description")->second),
-              "DescriptionOnly");
+    auto descIt = it->second.find("Description");
+    ASSERT_NE(descIt, it->second.end());
+    EXPECT_EQ(std::get<std::string>(descIt->second), "DescriptionOnly");
 }
 
 TEST_F(BootOptionTest, BootOptionSetBootOptionValuesWithOnlyDisplayName)
@@ -610,14 +611,23 @@ TEST_F(BootOptionTest, BootOptionAllMethodsCanBeCalledTogether)
     auto bootIt = retrieved.find(newBootOptionId);
     ASSERT_NE(bootIt, retrieved.end());
 
-    EXPECT_EQ(std::get<bool>(bootIt->second.find("Enabled")->second), true);
-    EXPECT_EQ(std::get<std::string>(bootIt->second.find("Description")->second),
+    auto enabledIt = bootIt->second.find("Enabled");
+    ASSERT_NE(enabledIt, bootIt->second.end());
+    EXPECT_EQ(std::get<bool>(enabledIt->second), true);
+
+    auto descIt = bootIt->second.find("Description");
+    ASSERT_NE(descIt, bootIt->second.end());
+    EXPECT_EQ(std::get<std::string>(descIt->second),
               "Combined Test Description");
-    EXPECT_EQ(std::get<std::string>(bootIt->second.find("DisplayName")->second),
-              "Combined Display Name");
-    EXPECT_EQ(
-        std::get<std::string>(bootIt->second.find("UefiDevicePath")->second),
-        "HD(1,GPT,combined-uuid,0x800,0x100000)");
+
+    auto nameIt = bootIt->second.find("DisplayName");
+    ASSERT_NE(nameIt, bootIt->second.end());
+    EXPECT_EQ(std::get<std::string>(nameIt->second), "Combined Display Name");
+
+    auto pathIt = bootIt->second.find("UefiDevicePath");
+    ASSERT_NE(pathIt, bootIt->second.end());
+    EXPECT_EQ(std::get<std::string>(pathIt->second),
+              "HD(1,GPT,combined-uuid,0x800,0x100000)");
 }
 
 TEST_F(BootOptionTest, BootOptionPendingEnabledMethodCanBeCalledDirectly)

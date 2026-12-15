@@ -157,6 +157,7 @@ if gtest_dep.found() and gmock_dep.found()
         env: {
             'BIOSCONFIG_MANAGER_BIN': meson.project_build_root() / 'biosconfig-manager',
             'BIOSCONFIG_MANAGER_PRELOAD': daemon_exit_preload.full_path(),
+            'BIOSCONFIG_MANAGER_LSAN_SUPP': meson.current_source_dir() / 'lsan.supp',
         },
         depends: [daemon_exit_preload, biosconfig_manager_exe],
         protocol: 'gtest',

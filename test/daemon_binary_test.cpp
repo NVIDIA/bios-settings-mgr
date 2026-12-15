@@ -47,13 +47,19 @@ int runDaemon(const std::vector<std::string>& args,
     if (pid == 0)
     {
         setenv("LD_PRELOAD", preload.c_str(), 1);
-        // When the daemon is built with AddressSanitizer, the non-instrumented
-        // preload library above loads before the ASan runtime, which otherwise
-        // aborts on its link-order check. The daemon also exits via
-        // std::exit(0) with long-lived globals still allocated, which would
-        // trip LeakSanitizer. Both are expected for this binary, so relax the
-        // checks for the child. The variable is ignored in non-ASan builds.
-        setenv("ASAN_OPTIONS", "verify_asan_link_order=0:detect_leaks=0", 1);
+        // The non-instrumented preload library loads before the ASan runtime,
+        // which otherwise aborts on its link-order check, so relax only that.
+        // Leak detection stays on; only the in-flight async D-Bus calls at
+        // std::exit() are suppressed (see lsan.supp).
+        // The variable is ignored in non-ASan builds.
+        setenv("ASAN_OPTIONS", "verify_asan_link_order=0", 1);
+        const std::string lsanSupp =
+            requiredEnv("BIOSCONFIG_MANAGER_LSAN_SUPP");
+        if (!lsanSupp.empty())
+        {
+            const std::string lsanOpts = "suppressions=" + lsanSupp;
+            setenv("LSAN_OPTIONS", lsanOpts.c_str(), 1);
+        }
         setenv("BIOSCONFIG_MANAGER_EXIT_US", "500000", 1);
         if (!redirectPath.empty())
         {

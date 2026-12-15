@@ -1,0 +1,5 @@
+# The daemon is stopped by std::exit() after BIOSCONFIG_MANAGER_EXIT_US, while
+# the sdbusplus async D-Bus calls issued from main() are still in flight. Their
+# completion userdata is therefore never freed. This is expected for this
+# binary; every other leak must still fail the test.
+leak:async_method_call_timed

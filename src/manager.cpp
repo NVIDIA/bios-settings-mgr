@@ -592,7 +592,8 @@ Manager::CurrentBootType Manager::currentBoot(Manager::CurrentBootType value)
     // Below block of code is to send event when CurrentBoot property is
     // modified.
     std::string bootType = convertCurrentBootTypeToString(value);
-    parsePropertyValueAndSendEvent("SecureCurrentBoot", bootType, objectPath);
+    parsePropertyValueAndSendEvent("SecureBootCurrentBoot", bootType,
+                                   objectPath);
 
     return newValue;
 }

@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -135,6 +136,19 @@ extern "C" [[noreturn]] void __cxa_throw(
     static Fn real = loadSymbol<Fn>("__cxa_throw");
     real(exception, typeInfo, destructor);
     __builtin_unreachable();
+}
+
+extern "C" int sd_bus_request_name(sd_bus* bus, const char* name,
+                                   uint64_t flags)
+{
+    if (std::getenv("BIOSCONFIG_MANAGER_FAIL_REQUEST_NAME") != nullptr)
+    {
+        return -EEXIST;
+    }
+
+    using Fn = int (*)(sd_bus*, const char*, uint64_t);
+    static Fn real = loadSymbol<Fn>("sd_bus_request_name");
+    return real(bus, name, flags);
 }
 
 extern "C" int sd_bus_process(sd_bus* bus, sd_bus_message** ret)

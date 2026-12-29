@@ -27,7 +27,7 @@ std::string requiredEnv(const char* name)
 
 int runDaemon(const std::vector<std::string>& args,
               const std::filesystem::path& redirectPath,
-              bool returnFromRun = false)
+              bool returnFromRun = false, bool failRequestName = false)
 {
     const std::string daemon = requiredEnv("BIOSCONFIG_MANAGER_BIN");
     const std::string preload = requiredEnv("BIOSCONFIG_MANAGER_PRELOAD");
@@ -70,6 +70,10 @@ int runDaemon(const std::vector<std::string>& args,
         if (returnFromRun)
         {
             setenv("BIOSCONFIG_MANAGER_RETURN_FROM_RUN", "1", 1);
+        }
+        if (failRequestName)
+        {
+            setenv("BIOSCONFIG_MANAGER_FAIL_REQUEST_NAME", "1", 1);
         }
 
         std::vector<char*> argv;
@@ -163,4 +167,13 @@ TEST(DaemonBinaryTest, ReturnsAfterBusReportsNoPendingEvents)
     expectExitedSuccessfully(
         runDaemon({"biosconfig-manager", persistPath.string()}, {}, true));
     std::filesystem::remove_all(persistPath);
+}
+
+TEST(DaemonBinaryTest, ExitsWithFailureOnUnhandledException)
+{
+    const int status = runDaemon({"biosconfig-manager"}, {}, false, true);
+
+    ASSERT_NE(status, -1);
+    ASSERT_TRUE(WIFEXITED(status)) << "status=" << status;
+    EXPECT_EQ(WEXITSTATUS(status), EXIT_FAILURE);
 }
